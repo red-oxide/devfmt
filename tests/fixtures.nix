@@ -13,10 +13,10 @@
       # Every language turned on, so every formatter runs on the fixtures.
       everything = (eval { devfmt = lib.mapAttrs (_: _: { enable = true; }) defaults.devfmt; }).config;
 
-      # Formatting `file` (written with `contents`) has to fail because no
-      # formatter handles it.
+      # Formatting `file` (written with `contents`) into a copy of `src` has to
+      # fail because no formatter handles it.
       unmatched =
-        name: wrapper: file: contents:
+        name: wrapper: src: file: contents:
         pkgs.runCommandLocal name
           {
             nativeBuildInputs = [
@@ -25,7 +25,7 @@
             ];
           }
           ''
-            ${setup}
+            ${setupFrom src}
             cat > ${lib.escapeShellArg file} <<'EOF'
             ${contents}
             EOF
@@ -45,7 +45,7 @@
       # The same setup treefmt-nix's own check uses: a writable copy of the
       # fixtures, committed to a fresh git repository so treefmt walks it the
       # way it walks a real project.
-      setup = ''
+      setupFrom = src: ''
         export HOME=$TMPDIR
         cat > "$HOME/.gitconfig" <<EOF
         [user]
@@ -54,7 +54,7 @@
         [init]
           defaultBranch = main
         EOF
-        cp -r ${./fixtures} "$TMPDIR/project"
+        cp -r ${src} "$TMPDIR/project"
         chmod -R u+w "$TMPDIR/project"
         cd "$TMPDIR/project"
         export LANG=C.UTF-8 LC_ALL=C.UTF-8
@@ -75,7 +75,7 @@
               ];
             }
             ''
-              ${setup}
+              ${setupFrom ./fixtures}
               git init --quiet
               git add .
               git commit --quiet -m init
@@ -92,13 +92,17 @@
 
         # A file no formatter handles has to fail (`on-unmatched = "fatal"`).
         fixtures-unmatched =
-          unmatched "treefmt-fixtures-unmatched" everything.build.wrapper "unmatched.devfmt-fixture"
+          unmatched "treefmt-fixtures-unmatched" everything.build.wrapper ./fixtures
+            "unmatched.devfmt-fixture"
             "unmatched";
 
         # Languages are off unless turned on: with only the defaults, a Rust
         # file is unmatched too.
         fixtures-language-off =
-          unmatched "treefmt-fixtures-language-off" defaults.build.wrapper "off.rs"
+          # Only the project root marker, so off.rs is the one unmatched file.
+          unmatched "treefmt-fixtures-language-off" defaults.build.wrapper
+            (pkgs.writeTextDir "flake.nix" "{ outputs = _: { }; }\n")
+            "off.rs"
             "fn main() {}";
       };
     };
