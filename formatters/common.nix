@@ -33,6 +33,19 @@ _: {
       "*.patch"
       "**/.gitkeep"
       "secrets/**"
+      # Kept whichever languages are on, since a file in a language that is
+      # off has no formatter and would fail:
+      # - Gradle writes its wrapper (`gradle wrapper`); it is kept as generated.
+      "gradlew"
+      "gradlew.bat"
+      "gradle/wrapper/**"
+      "gradle.properties"
+      # - Qt module definition files: no formatter exists for them.
+      "**/qmldir"
+      # - Zola's XML templates (atom.xml, rss.xml, sitemap.xml) are Tera, not
+      #   XML: xmllint cannot parse them, so they are kept as written.
+      "templates/*.xml"
+      "templates/**/*.xml"
       # tack (https://github.com/manic-systems/tack) writes these itself:
       # its resolver, its lock, and an ignore list for patched trees.
       ".tack/default.nix"

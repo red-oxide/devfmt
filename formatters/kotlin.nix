@@ -5,16 +5,6 @@
 {
   options.devfmt.kotlin.enable = lib.mkEnableOption "Kotlin, including Gradle's Kotlin DSL (ktfmt)";
 
-  config = lib.mkIf config.devfmt.kotlin.enable {
-    # .kt and .kts, which includes Gradle's Kotlin DSL build scripts.
-    programs.ktfmt.enable = true;
-
-    # Gradle writes its wrapper (`gradle wrapper`); it is kept as generated.
-    settings.global.excludes = [
-      "gradlew"
-      "gradlew.bat"
-      "gradle/wrapper/**"
-      "gradle.properties"
-    ];
-  };
+  # .kt and .kts, which includes Gradle's Kotlin DSL build scripts.
+  config.programs.ktfmt.enable = lib.mkIf config.devfmt.kotlin.enable true;
 }

@@ -167,11 +167,12 @@ everywhere:
 - images and fonts: `*.avif`, `*.gif`, `*.ico`, `*.jpeg`, `*.jpg`, `*.png`,
   `*.svg`, `*.webp`, `*.woff`, `*.woff2`
 - `*.patch`, `secrets/**`
+- the Gradle wrapper and settings: `gradlew`, `gradlew.bat`,
+  `gradle/wrapper/**`, `gradle.properties`
+- `**/qmldir`, and Zola's Tera XML templates (`templates/**/*.xml`)
 
-Some languages add their own: `kotlin` excludes the Gradle wrapper and settings
-(`gradlew`, `gradlew.bat`, `gradle/wrapper/**`, `gradle.properties`), `qml`
-excludes `**/qmldir`, and `xml` excludes Zola's Tera XML templates
-(`templates/**/*.xml`).
+These stay excluded whichever languages are on, so a repo doesn't need a
+language turned on just to skip them.
 
 - the files [tack](https://github.com/manic-systems/tack) writes itself:
   `.tack/default.nix`, `.tack/pins.lock.json`, `.tack/.gitignore`

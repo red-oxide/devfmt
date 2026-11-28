@@ -5,9 +5,5 @@
 {
   options.devfmt.qml.enable = lib.mkEnableOption "QML (qmlformat)";
 
-  config = lib.mkIf config.devfmt.qml.enable {
-    programs.qmlformat.enable = true;
-    # Qt module definition files: no formatter exists for them.
-    settings.global.excludes = [ "**/qmldir" ];
-  };
+  config.programs.qmlformat.enable = lib.mkIf config.devfmt.qml.enable true;
 }
