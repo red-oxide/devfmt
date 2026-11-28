@@ -2,10 +2,46 @@
 # SPDX-License-Identifier: MIT
 
 # Checks for devfmt itself, not part of the module other flakes import.
-_: {
+{ self, ... }:
+{
   perSystem =
-    { config, pkgs, ... }:
+    { lib, pkgs, ... }:
     let
+      # devfmt as a flake gets it, outside devfmt's own perSystem.treefmt.
+      eval = self.lib.evalModule pkgs;
+      defaults = (eval { }).config;
+      # Every language turned on, so every formatter runs on the fixtures.
+      everything = (eval { devfmt = lib.mapAttrs (_: _: { enable = true; }) defaults.devfmt; }).config;
+
+      # Formatting `file` (written with `contents`) has to fail because no
+      # formatter handles it.
+      unmatched =
+        name: wrapper: file: contents:
+        pkgs.runCommandLocal name
+          {
+            nativeBuildInputs = [
+              pkgs.gitMinimal
+              wrapper
+            ];
+          }
+          ''
+            ${setup}
+            cat > ${lib.escapeShellArg file} <<'EOF'
+            ${contents}
+            EOF
+            git init --quiet
+            git add .
+            git commit --quiet -m init
+            if treefmt --no-cache >"$TMPDIR/log" 2>&1; then
+              cat "$TMPDIR/log"
+              echo "treefmt accepted ${file}, which no formatter should handle" >&2
+              exit 1
+            fi
+            cat "$TMPDIR/log"
+            grep -q ${lib.escapeShellArg "no formatter for path.*${lib.escapeRegex file}"} "$TMPDIR/log"
+            touch $out
+          '';
+
       # The same setup treefmt-nix's own check uses: a writable copy of the
       # fixtures, committed to a fresh git repository so treefmt walks it the
       # way it walks a real project.
@@ -26,16 +62,16 @@ _: {
     in
     {
       checks = {
-        # One sample per supported language, already formatted: every formatter
-        # and linter has to run and leave them unchanged, and leave no files
-        # behind (logs, backups). A nixpkgs bump that breaks or changes one
+        # One sample per supported language, already formatted, with every
+        # language turned on: every formatter and linter has to run and leave
+        # them unchanged, and leave no files behind (logs, backups). A nixpkgs bump that breaks or changes one
         # formatter fails here, before downstream repos.
         fixtures =
           pkgs.runCommandLocal "treefmt-fixtures"
             {
               nativeBuildInputs = [
                 pkgs.gitMinimal
-                config.treefmt.build.wrapper
+                everything.build.wrapper
               ];
             }
             ''
@@ -56,28 +92,14 @@ _: {
 
         # A file no formatter handles has to fail (`on-unmatched = "fatal"`).
         fixtures-unmatched =
-          pkgs.runCommandLocal "treefmt-fixtures-unmatched"
-            {
-              nativeBuildInputs = [
-                pkgs.gitMinimal
-                config.treefmt.build.wrapper
-              ];
-            }
-            ''
-              ${setup}
-              echo unmatched > unmatched.devfmt-fixture
-              git init --quiet
-              git add .
-              git commit --quiet -m init
-              if treefmt --no-cache >"$TMPDIR/log" 2>&1; then
-                cat "$TMPDIR/log"
-                echo "treefmt accepted a file no formatter handles" >&2
-                exit 1
-              fi
-              cat "$TMPDIR/log"
-              grep -q 'no formatter for path.*unmatched\.devfmt-fixture' "$TMPDIR/log"
-              touch $out
-            '';
+          unmatched "treefmt-fixtures-unmatched" everything.build.wrapper "unmatched.devfmt-fixture"
+            "unmatched";
+
+        # Languages are off unless turned on: with only the defaults, a Rust
+        # file is unmatched too.
+        fixtures-language-off =
+          unmatched "treefmt-fixtures-language-off" defaults.build.wrapper "off.rs"
+            "fn main() {}";
       };
     };
 }

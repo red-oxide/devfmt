@@ -1,8 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
 # SPDX-License-Identifier: MIT
 
-_: {
-  perSystem.treefmt = {
+{ config, lib, ... }:
+{
+  options.devfmt.kotlin.enable = lib.mkEnableOption "Kotlin, including Gradle's Kotlin DSL (ktfmt)";
+
+  config = lib.mkIf config.devfmt.kotlin.enable {
     # .kt and .kts, which includes Gradle's Kotlin DSL build scripts.
     programs.ktfmt.enable = true;
 

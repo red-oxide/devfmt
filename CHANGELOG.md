@@ -15,6 +15,21 @@ Routine pin updates are left out.
 
 ### Changed
 
+- **Breaking:** languages are opt-in. Each one is a `devfmt.<name>.enable`
+  option (`perSystem.treefmt.devfmt.<name>.enable` in flake-parts). Nix, shell,
+  just, TOML, Markdown, JSON and YAML stay on by default; C, CSS, Go, HTML,
+  Kotlin, QML, Rust, Swift, LaTeX and XML are off, so a repo no longer downloads
+  formatters it doesn't use. A repo with files in a language that is now off
+  fails `nix fmt` until it turns that language on.
+
+- The formatter setup is a plain treefmt-nix module, in `formatters/` (was
+  `nix/`). The flake-parts module imports it through
+  `perSystem.treefmt.imports`.
+
+- Formatters that share a file type run in a set order: clang-tidy before
+  clang-format, goimports before gofumpt before golangci-lint, and latexindent
+  before texfmt.
+
 - devfmt pins its inputs with [tack](https://github.com/manic-systems/tack)
   (`.tack/pins.toml`) instead of flake inputs, and has no `flake.lock`. Flakes
   using devfmt no longer need `devfmt.inputs.nixpkgs.follows`, and Nix warns
@@ -30,11 +45,28 @@ Routine pin updates are left out.
 
 ### Removed
 
+- gofmt. gofumpt already formats everything the way gofmt does, and more
+  strictly.
+
+- deno fmt on Markdown. It padded table cells that mdformat then stripped again,
+  so the two rewrote every Markdown table on every run; mdformat's output was
+  what stuck, and still is.
+
 - The weekly "Check pinned inputs" workflow and `scripts/pinned-inputs.sh`: the
   daily `tack update` follows release tags itself. `just outdated` runs
   `tack look`.
 
+### Fixed
+
+- taplo was passed a stray `fmt` argument after its `format` subcommand.
+
 ### Added
+
+- `treefmtModules.default`, the formatter setup as a treefmt-nix module, and
+  `lib.evalModule pkgs module`, for flakes that don't use flake-parts.
+
+- A `fixtures-language-off` check: with only the defaults, a Rust file is
+  unmatched.
 
 - A default `devShells.<system>.default` (the treefmt wrapper and `just`), so
   `nix develop` and direnv's `use flake` work in every repo. A repo's own
