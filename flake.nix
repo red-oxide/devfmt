@@ -27,11 +27,31 @@
           inherit self;
         };
 
+      toList = x: if builtins.isList x then x else [ x ];
+
+      # The formatter setup itself: a plain treefmt-nix module, usable with or
+      # without flake-parts. Each language is a `devfmt.<name>.enable` option.
+      treefmtModule =
+        { pkgs, ... }:
+        {
+          imports = [ (devfmtInputs.import-tree ./formatters) ];
+          # Built with the calling flake's pkgs from nixfmt-rs' own package
+          # definition (the pin is a plain source tree, not a flake).
+          programs.nixfmt.package = pkgs.callPackage "${devfmtInputs.nixfmt-rs}/nix/package.nix" { };
+        };
+
+      # treefmt-nix's evalModule with devfmt included, for flakes that don't
+      # use flake-parts. `module` can be one module or a list of them.
+      evalModule =
+        pkgs: module:
+        devfmtInputs.treefmt-nix.lib.evalModule pkgs {
+          imports = [ treefmtModule ] ++ toList module;
+        };
+
       sharedModule = {
         imports = [
           devfmtInputs.treefmt-nix.flakeModule
           devfmtInputs.flake-parts.flakeModules.modules
-          (devfmtInputs.import-tree ./nix)
         ];
 
         perSystem =
@@ -42,9 +62,7 @@
             ...
           }:
           {
-            # Built with the calling flake's pkgs from nixfmt-rs' own package
-            # definition (the pin is a plain source tree, not a flake).
-            treefmt.programs.nixfmt.package = pkgs.callPackage "${devfmtInputs.nixfmt-rs}/nix/package.nix" { };
+            treefmt.imports = [ treefmtModule ];
 
             # A minimal shell so `nix develop` and direnv's `use flake` work in
             # every repo; a repo's own devShells.default replaces it.
@@ -62,23 +80,17 @@
       mkFlake =
         args@{ inputs, ... }:
         userModule:
-        devfmtInputs.flake-parts.lib.mkFlake args (
-          { ... }:
-          {
-            systems = import devfmtInputs.systems;
+        devfmtInputs.flake-parts.lib.mkFlake args {
+          systems = import devfmtInputs.systems;
 
-            imports = [
-              sharedModule
-              (if builtins.isList userModule then { imports = userModule; } else userModule)
-            ];
+          imports = [ sharedModule ] ++ toList userModule;
 
-            perSystem =
-              { system, ... }:
-              {
-                _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
-              };
-          }
-        );
+          perSystem =
+            { system, ... }:
+            {
+              _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
+            };
+        };
     in
     # devfmt's own outputs, built the way it builds everyone else's (which also
     # sets pkgs: flake-parts can't find nixpkgs among a tack flake's inputs).
@@ -90,9 +102,10 @@
 
       flake = {
         flakeModules.default = sharedModule;
+        treefmtModules.default = treefmtModule;
 
         lib = {
-          inherit mkFlake;
+          inherit evalModule mkFlake;
           importTree = devfmtInputs.import-tree;
         };
       };
@@ -105,6 +118,10 @@
           ...
         }:
         {
+          # The fixtures check formats tests/fixtures with every language on;
+          # devfmt's own files only need the defaults.
+          treefmt.settings.global.excludes = [ "tests/fixtures/**" ];
+
           formatter = config.treefmt.build.wrapper;
 
           # The default shell plus tack, for working on devfmt's pins.
