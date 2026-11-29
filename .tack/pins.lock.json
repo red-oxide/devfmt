@@ -1,39 +1,12 @@
 {
   "$declared": {
-    "nixpkgs": "gh:nixos/nixpkgs/nixos-unstable",
-    "systems": "gh:nix-systems/default",
-    "treefmt-nix": "gh:numtide/treefmt-nix",
-    "flake-parts": "gh:hercules-ci/flake-parts",
-    "import-tree": "gh:denful/import-tree",
-    "nixfmt-rs": "gh:Mic92/nixfmt-rs",
-    "tack": "gh:manic-systems/tack"
-  },
-  "nixpkgs": {
-    "type": "github",
-    "owner": "nixos",
-    "repo": "nixpkgs",
-    "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
-    "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
-    "lastModified": 1795234589,
-    "public": true
-  },
-  "systems": {
-    "type": "github",
-    "owner": "nix-systems",
-    "repo": "default",
-    "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
-    "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
-    "lastModified": 1791244623,
-    "public": true
-  },
-  "treefmt-nix": {
-    "type": "github",
-    "owner": "numtide",
-    "repo": "treefmt-nix",
-    "rev": "b7b56d3c8833016c650ca542b1230e6130299741",
-    "narHash": "sha256-/C0FK2Fwq0aWE/GADYyYbAIdQeGfYBbWMin3tfks1NA=",
-    "lastModified": 1795615686,
-    "public": true
+    "flake-parts": "github:hercules-ci/flake-parts",
+    "import-tree": "github:denful/import-tree",
+    "nixfmt-rs": "github:Mic92/nixfmt-rs",
+    "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
+    "systems": "github:nix-systems/default",
+    "tack": "github:manic-systems/tack",
+    "treefmt-nix": "github:numtide/treefmt-nix"
   },
   "flake-parts": {
     "type": "github",
@@ -62,9 +35,31 @@
     "rev": "099806f6d9d0c07cf98a3733eb4819119dfe2b7b",
     "narHash": "sha256-ELXgj/ij6m5aipXVb7vdzD/+77YHTyytVv900Bcp1yU=",
     "lastModified": 1788183809,
+    "archive": {
+      "hash": "sha256-yzCafd9GuRHMTLZn+kkgnelAgHO7hndDc8Kz2Ih9voE=",
+      "outHash": "sha256-w2utdTTvaP2mEYLKwH44YZx0pc0pj84Ii1EkPVz4KiA="
+    },
     "public": true,
     "tag": "0.5.3",
     "version": "0.5.3"
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+    "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+    "lastModified": 1795761588,
+    "public": true
+  },
+  "systems": {
+    "type": "github",
+    "owner": "nix-systems",
+    "repo": "default",
+    "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+    "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+    "lastModified": 1791244623,
+    "public": true
   },
   "tack": {
     "type": "github",
@@ -73,6 +68,15 @@
     "rev": "673997981720feebb3870645932b6cfe6657db9f",
     "narHash": "sha256-iRVnAKvQh5vC76QppovlxTklJf98EA+GYEY91loasy4=",
     "lastModified": 1795748364,
+    "public": true
+  },
+  "treefmt-nix": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "treefmt-nix",
+    "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+    "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
+    "lastModified": 1795894162,
     "public": true
   }
 }
