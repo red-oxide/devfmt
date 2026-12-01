@@ -150,6 +150,7 @@ file has more than one formatter, the order is set explicitly.
 | `html` | off | HTML | djlint (Tera profile), which also lints |
 | `kotlin` | off | Kotlin (`.kt`, `.kts`) | ktfmt |
 | `qml` | off | QML | qmlformat |
+| `python` | off | Python | ruff check --fix, then ruff format |
 | `rust` | off | Rust | rustfmt |
 | `swift` | off | Swift | swift-format |
 | `tex` | off | LaTeX | latexindent, then texfmt |

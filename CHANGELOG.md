@@ -13,6 +13,11 @@ Routine pin updates are left out.
 
 ## Unreleased
 
+### Added
+
+- A `python` language (off by default): `ruff check --fix`, then
+  `ruff format`.
+
 ### Changed
 
 - **Breaking:** languages are opt-in. Each one is a `devfmt.<name>.enable`
