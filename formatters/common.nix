@@ -24,6 +24,9 @@ _: {
       "*.png"
       "*.svg"
       "*.webmanifest"
+      # systemd units and Podman Quadlets: no formatter exists for them.
+      "*.container"
+      "*.service"
       # Cloudflare Pages / Netlify routing files: no extension, no formatter.
       "**/_headers"
       "**/_redirects"
