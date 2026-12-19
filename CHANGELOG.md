@@ -18,6 +18,9 @@ Routine pin updates are left out.
 - A `python` language (off by default): `ruff check --fix`, then
   `ruff format`.
 
+- systemd units (`*.service`) and Podman Quadlets (`*.container`) are left
+  alone. They have no formatter, so a repo with one failed.
+
 ### Changed
 
 - **Breaking:** languages are opt-in. Each one is a `devfmt.<name>.enable`
