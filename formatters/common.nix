@@ -24,6 +24,8 @@ _: {
       "*.png"
       "*.svg"
       "*.webmanifest"
+      # Tab-separated data: no formatter exists for it.
+      "*.tsv"
       # systemd units and Podman Quadlets: no formatter exists for them.
       "*.container"
       "*.service"
