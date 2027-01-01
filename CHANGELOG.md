@@ -68,6 +68,9 @@ Routine pin updates are left out.
 
 ### Fixed
 
+- clang-tidy failed with "no checks enabled" from LLVM 23 on, which no longer
+  has any checks on by default. devfmt now turns on the ones it used to have.
+
 - taplo was passed a stray `fmt` argument after its `format` subcommand.
 
 ### Added
